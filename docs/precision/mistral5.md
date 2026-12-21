@@ -76,3 +76,11 @@ basalt-bench --model Mistral-5-Nano-Preview-MXFP4.basalt --quality ref_mistral5_
 
 The reference file and corpus are the `mistral5-nano-preview/` folder of
 [jesdga/basalt-quality-v2](https://huggingface.co/datasets/jesdga/basalt-quality-v2) ([scoring a pack](quality-suite.md#score-a-basalt-pack)).
+
+## Tiled prefill
+
+`--tiled-prefill` is off by default. It trades some accuracy for faster prompt reads on a single card
+when full-layer staging cannot fit and all experts are backed by RAM. The existing chunk kernels use
+MXFP8 activations and a different DeltaProduct scan order from the decode windows they replace. No
+selected expert is dropped. The output tokens can differ even with greedy sampling and frozen placement.
+The flag is reported as lossy so the choice is visible in the log and benchmark report.
