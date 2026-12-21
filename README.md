@@ -1,3 +1,11 @@
+> **Experimental F1 v2 branch for Mistral 5 Nano.** Add `--tiled-prefill` to try it. The default remains off.
+>
+> On a single GPU, when staging two full layers will not fit and RAM backs all experts, this branch copies selected experts in groups and shares each transfer across prompt chunks. It uses MXFP8 activations. The separate [upstream proposal](https://github.com/jesdga95/basalt/pull/3624) uses Q8_1 activations for closer agreement with the reference. The paths can produce different tokens. Do not use the proposal’s quality scores for this branch.
+>
+> One local retrieval run with 8 GiB VRAM, a 128K context limit and drafting off read 8,198 / 32,886 / 86,107 / 120,101 uncached tokens at 1,803 / 1,641 / 1,549 / 929 tokens per second respectively. All four returned the requested code. These are single observations, with no matched control. They measure prompt reading only. The full paired quality suite has not been run on this branch.
+>
+> See the [model guide](docs/models/mistral5.md) and [precision notes](docs/precision/mistral5.md#tiled-prefill). Use the release model pack separately. No weights are included.
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/basalt-lockup-dark.png"><img src="assets/basalt-lockup-light.png" alt="Basalt" width="480"></picture></p>
 
 Basalt is a local inference engine for large language models: **Qwen3.8-Flash-Next**, **DeepSeek-V4.1-Flash**, **Qwen3.8-27B**, **Qwen4-35B-A3B**, **Qwen3.6-35B-A3B**, **Hy4-flash**, **Inkling 2 Mini**, **ERNIE-5.5-Flash**, **Gemma 4**, **GLM-5.3-Flash**, **Mistral 5 Nano** and **Muse Glimmer 1.5**. It runs
