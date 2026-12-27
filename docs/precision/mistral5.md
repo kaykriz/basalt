@@ -246,6 +246,28 @@ and tightens one comment line in `prompt.cpp`, and merging `main` `2f74f9bdb` mo
 `prompt_products.cpp` (removing the duplicate copy from `prompt_gdp_tc.cpp`); the routed-read path from `769c099dd`
 stays disabled under both `--gpu-mode peer` and `--diag-tier-frozen`.
 
+### Experimental automatic staging with Q8_1 activations
+
+The ordinary staging and routed paths go first. A single slot on one card can stage smaller expert groups when
+the narrowest whole layer cannot fit, every expert has RAM backing and the read exceeds the minimum chunk.
+The fallback checks the allocated groups before writing pointers. Peer tiers, permanent card homes, adapters,
+grouped images, active external loans and `--reproducible` keep the existing paths.
+
+This changes rounding compared with decode windows. The two paths can produce different text. The comparison
+of `66e12bd49c` against `5897373245` used 417 conversations and 491,059 assistant positions on one
+RTX 5060 8 GB at 145 W. The 308 frozen expert copies had identical placement in both arms. No experts spilled.
+The reference is the as-released Mistral 5 Nano Preview with MXFP4 experts.
+
+| Measure | Stock | Automatic | Paired change |
+| --- | ---: | ---: | ---: |
+| Mean KLD | 0.00588413 ± 0.00015662 | 0.00588452 ± 0.00015658 | +0.00000039 ± 0.00000213 |
+| Top-1 agreement in % | 97.319263 ± 0.059025 | 97.319670 ± 0.059028 | +0.000407 ± 0.001223 |
+| PPL ratio | 1.00515892 ± 0.00020060 | 1.00513046 ± 0.00019951 | -0.00002846 ± 0.00001889 |
+
+Errors are one standard error from 2,000 conversation resamples. The change in agreement is in percentage
+points. Both primary changes fall within the paired quality criterion at this placement.
+See the [review discussion](https://github.com/jesdga95/basalt/pull/3624) for the commands and raw reports.
+
 ## Reproduce
 
 ```sh
