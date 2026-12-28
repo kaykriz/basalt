@@ -2,6 +2,7 @@
 #pragma once
 
 #include "basalt/core/alloc_granule.hpp"
+#include "models/mistral5/pass_plan.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -9,6 +10,17 @@
 namespace basalt::models::mistral5::tiles {
 
 constexpr int kMaxChunks = 10;
+
+// A frozen tier can stage in free memory, but none of its slots are scratch.
+template <class Tier>
+bool can_borrow(const Tier& tier) {
+    return tier_can_lend_for_prompt(tier.frozen()) && tier.partial_lend();
+}
+
+template <class Tier>
+bool borrow(Tier& tier, uint64_t bytes) {
+    return can_borrow(tier) && !tier.tier_failed() && tier.lend(bytes, true);
+}
 
 // Tiling alternates two banks and borrows only replaceable copies.
 // An external VRAM loan leaves a single bank and its own restore boundary.

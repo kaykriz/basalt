@@ -255,8 +255,13 @@ grouped images, active external loans and `--reproducible` keep the existing pat
 
 This changes rounding compared with decode windows. The two paths can produce different text. The comparison
 of `66e12bd49c` against `5897373245` used 417 conversations and 491,059 assistant positions on one
-RTX 5060 8 GB at 145 W. The 308 frozen expert copies had identical placement in both arms. No experts spilled.
-The reference is the as-released Mistral 5 Nano Preview with MXFP4 experts.
+RTX 5060 8 GB at 145 W. Both runs started with the same 308 expert copies and `--diag-tier-frozen`.
+On the seven tiled prompts the automatic build temporarily borrowed 0.96 GiB from those slots.
+Stock borrowed none. No experts spilled to disk. The reference is the as-released Mistral 5 Nano Preview
+with MXFP4 experts.
+
+The results below apply to those revisions. Prompt staging now leaves frozen slots in place, so the
+available tile sizes and selected path can change. Both arms need fresh measurements under this rule.
 
 | Measure | Stock | Automatic | Paired change |
 | --- | ---: | ---: | ---: |
